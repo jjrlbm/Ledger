@@ -194,10 +194,19 @@ button,input{font:inherit;color:inherit}
 .expr{text-align:center;font-size:14px;color:var(--mute);min-height:19px}
 .datenote{text-align:center;font-size:13px;color:var(--acc-t);font-weight:600;min-height:18px;margin-bottom:4px}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
-.chip{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px;height:42px;border:0;border-radius:12px;background:var(--card);cursor:pointer;font-size:13.5px;font-weight:600;overflow:hidden}
-.chip i{font-size:18px;flex:none}
+.chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;height:54px;border:0;border-radius:12px;background:var(--card);cursor:pointer;font-size:12px;font-weight:600;overflow:hidden}
+.chip i{font-size:19px;flex:none}
 .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.chip.more,.tile.more span:last-child{color:var(--acc-t)}
+.tile.more .dot{background:var(--card);color:var(--acc-t)}
+.suggs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:8px -2px 0}
+.suggs::-webkit-scrollbar{display:none}
+.sg{flex:none;display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;background:var(--card);padding:0 13px;height:38px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sg small{font-size:12.5px;color:var(--mute);font-weight:500}
+.sg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sg[aria-pressed=true] small{color:inherit;opacity:.75}
+.srow.off .dot,.srow.off .input{opacity:.45}
 .line2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:8px}
 .input{width:100%;height:44px;border:0;border-radius:12px;background:var(--card);padding:0 14px;font-size:16px}
 .input::placeholder{color:var(--mute)}
@@ -261,13 +270,40 @@ button,input{font:inherit;color:inherit}
 </div>
 <script>
 {
+/* Common everyday categories, ordered roughly by how often people log them */
 const DEFAULT_CATS = [
   { id: 'food', name: 'Food', icon: 'ph-bowl-food', color: '#f08a3e' },
   { id: 'drink', name: 'Drink', icon: 'ph-coffee', color: '#2f6fb5' },
+  { id: 'transport', name: 'Transport', icon: 'ph-bus', color: '#0b7285' },
+  { id: 'daily', name: 'Household', icon: 'ph-basket', color: '#2b8a3e' },
+  { id: 'bills', name: 'Bills', icon: 'ph-house', color: '#5f3dc4' },
   { id: 'clothes', name: 'Clothes', icon: 'ph-t-shirt', color: '#b4468a' },
+  { id: 'fun', name: 'Fun', icon: 'ph-ticket', color: '#e03131' },
+  { id: 'health', name: 'Health', icon: 'ph-first-aid-kit', color: '#12b886' },
+  { id: 'social', name: 'Social', icon: 'ph-gift', color: '#f59f00' },
+  { id: 'learning', name: 'Learning', icon: 'ph-book-open', color: '#3b5bdb' },
+  { id: 'travel', name: 'Travel', icon: 'ph-airplane-tilt', color: '#15aabf' },
+  { id: 'care', name: 'Self-care', icon: 'ph-sparkle', color: '#f783ac' },
   { id: 'subs', name: 'Subs', icon: 'ph-arrows-clockwise', color: '#7b8190' },
+  { id: 'other', name: 'Other', icon: 'ph-dots-three-circle', color: '#adb5bd' },
 ];
-const OTHER = { id: 'other', name: 'Other', icon: 'ph-dots-three-circle', color: '#868e96' };
+/* Everyday things people usually log in each category (one tap fills the note) */
+const PRESETS = {
+  food: ['Breakfast', 'Lunch', 'Dinner', 'Late-night snack', 'Snacks', 'Groceries', 'Delivery'],
+  drink: ['Bubble tea', 'Coffee', 'Juice', 'Water', 'Beer'],
+  transport: ['MRT', 'Bus', 'YouBike', 'Taxi / Uber', 'Train / HSR', 'Gas', 'Parking', 'TPASS'],
+  daily: ['Toiletries', 'Tissues', 'Detergent', 'Cleaning supplies', 'Convenience store'],
+  bills: ['Rent', 'Electricity', 'Water bill', 'Gas bill', 'Phone bill', 'Internet', 'Building fee'],
+  clothes: ['Clothes', 'Shoes', 'Bag', 'Accessories'],
+  fun: ['Movie', 'Games', 'KTV', 'Concert', 'Hobby'],
+  health: ['Clinic', 'Medicine', 'Dentist', 'Supplements', 'Glasses'],
+  social: ['Gift', 'Red envelope', 'Treating friends', 'Wedding gift', 'Donation'],
+  learning: ['Books', 'Online course', 'Class', 'Stationery', 'Exam fee'],
+  travel: ['Flight', 'Hotel', 'Tickets', 'Souvenirs'],
+  care: ['Haircut', 'Skincare', 'Cosmetics', 'Gym'],
+  subs: ['Netflix', 'Spotify', 'YouTube Premium', 'iCloud', 'Disney+'],
+};
+const OTHER = { id: 'other', name: 'Other', icon: 'ph-dots-three-circle', color: '#adb5bd' };
 const PALETTE = ['#2b8a3e', '#d9480f', '#0b7285', '#a61e4d', '#5f3dc4', '#e67700', '#1971c2', '#087f5b', '#c2255c', '#495057'];
 const ICONS = ['ph-bus', 'ph-shopping-bag', 'ph-house', 'ph-basket', 'ph-film-slate', 'ph-game-controller', 'ph-heartbeat', 'ph-gift', 'ph-book-open', 'ph-airplane', 'ph-paw-print', 'ph-barbell', 'ph-phone', 'ph-gas-pump', 'ph-graduation-cap', 'ph-dots-three-circle'];
 const ACCENTS = [['Ocean', '#2563eb'], ['Tangerine', '#d9480f'], ['Rose', '#c2255c'], ['Pine', '#2b8a3e'], ['Graphite', '#3f4652']];
@@ -292,20 +328,27 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const keyOf = e => e.cat + '|' + (e.note || '').toLowerCase();
 const amountOf = x => String(x || '').split('+').filter(Boolean).reduce((s, p) => s + (parseInt(p, 10) || 0), 0);
 
-let S = { tab: 'today', cats: DEFAULT_CATS.map(c => ({ ...c })), entries: [], recs: [], skips: [], noSpend: [], dismissed: {}, accent: '#2563eb', hide: false, lastBackup: '', layer: null, period: 'month', calMonth: today().slice(0, 7), calSel: today(), openCat: null, toast: null, undo: null, confirmClear: false, newIcon: ICONS[0], newCat: '' };
+let S = { tab: 'today', catsVer: 2, cats: DEFAULT_CATS.map(c => ({ ...c })), entries: [], recs: [], skips: [], noSpend: [], dismissed: {}, accent: '#2563eb', hide: false, lastBackup: '', layer: null, period: 'month', calMonth: today().slice(0, 7), calSel: today(), openCat: null, toast: null, undo: null, confirmClear: false, newIcon: ICONS[0], newCat: '' };
 const catOf = id => S.cats.find(c => c.id === id) || DEFAULT_CATS.find(c => c.id === id) || OTHER;
 const money = n => S.hide ? 'NT$•••' : 'NT$' + Math.round(n).toLocaleString('en-US');
 const compact = n => S.hide ? '•' : n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(Math.round(n));
 
 /* ---------- storage (this phone only) ---------- */
-const stored = () => ({ entries: S.entries, recs: S.recs, skips: S.skips, noSpend: S.noSpend, dismissed: S.dismissed, cats: S.cats, accent: S.accent, hide: S.hide, lastBackup: S.lastBackup, clean: true });
+const stored = () => ({ entries: S.entries, recs: S.recs, skips: S.skips, noSpend: S.noSpend, dismissed: S.dismissed, cats: S.cats, catsVer: 2, accent: S.accent, hide: S.hide, lastBackup: S.lastBackup, clean: true });
 function save() { try { localStorage.setItem(KEY, JSON.stringify(stored())); } catch (e) {} }
 function applyData(d) {
   let entries = Array.isArray(d.entries) ? d.entries : [], recs = Array.isArray(d.recs) ? d.recs : [];
   if (!d.clean) { const sr = id => /^r[0-3]$/.test(id || ''); recs = recs.filter(r => !sr(r.id)); entries = entries.filter(e => !String(e.id).startsWith('x') && !sr(e.rec)); }
   const t = today(), dis = {};
   Object.keys(d.dismissed || {}).forEach(k => { if (k >= addDays(t, -2)) dis[k] = d.dismissed[k]; });
-  const cats = Array.isArray(d.cats) && d.cats.length && d.cats.every(c => c && c.id && c.name) ? d.cats : DEFAULT_CATS.map(c => ({ ...c }));
+  let cats = Array.isArray(d.cats) && d.cats.length && d.cats.every(c => c && c.id && c.name) ? d.cats.map(c => ({ ...c })) : null;
+  if (!cats) cats = DEFAULT_CATS.map(c => ({ ...c }));
+  else if ((d.catsVer || 1) < 2) { /* add the new common categories once, keeping renames, hides and custom ones */
+    const byId = new Map(cats.map(c => [c.id, c])), names = new Set(cats.map(c => c.name.toLowerCase())), defIds = new Set(DEFAULT_CATS.map(c => c.id)), merged = [];
+    DEFAULT_CATS.forEach(dc => { if (byId.has(dc.id)) merged.push(byId.get(dc.id)); else if (!names.has(dc.name.toLowerCase())) merged.push({ ...dc }); });
+    cats.filter(c => !defIds.has(c.id)).forEach(c => merged.push(c));
+    cats = merged;
+  }
   entries = entries.filter(e => e && typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && +e.amt > 0).map(e => ({ ...e, amt: Math.round(+e.amt) }));
   Object.assign(S, { entries, recs, skips: d.skips || [], noSpend: d.noSpend || [], dismissed: dis, cats, accent: d.accent || S.accent, hide: !!d.hide, lastBackup: d.lastBackup || S.lastBackup || '' });
 }
@@ -362,7 +405,27 @@ function streak() {
   while (hasDay(d) && n < 999) { n++; d = addDays(d, -1); }
   return n;
 }
-const lastCat = () => { const e = S.entries.filter(x => !x.rec).sort(newest)[0]; return e && S.cats.some(c => c.id === e.cat) ? e.cat : S.cats[0].id; };
+const lastCat = () => { const e = S.entries.filter(x => !x.rec).sort(newest)[0], vis = rankedCats(); return e && vis.some(c => c.id === e.cat) ? e.cat : (vis[0] || S.cats[0]).id; };
+/* visible categories, most used in the last 60 days first */
+function rankedCats(keep) {
+  const since = addDays(today(), -60), n = {};
+  S.entries.forEach(e => { if (!e.rec && e.date >= since) n[e.cat] = (n[e.cat] || 0) + 1; });
+  return S.cats.map((c, i) => ({ c, i, n: n[c.id] || 0 })).filter(x => !x.c.hidden || x.c.id === keep).sort((a, b) => b.n - a.n || a.i - b.i).map(x => x.c);
+}
+function catList(keep, all) {
+  const r = rankedCats(keep);
+  if (all || r.length <= 8) return { shown: r, more: false };
+  let shown = r.slice(0, 7);
+  if (keep && !shown.some(c => c.id === keep)) { const k = r.find(c => c.id === keep); if (k) shown = r.slice(0, 6).concat([k]); }
+  return { shown, more: true };
+}
+function suggestions(cat) {
+  const m = new Map();
+  S.entries.filter(e => !e.rec && e.note && e.cat === cat).forEach(e => { const k = e.note.toLowerCase(), v = m.get(k) || { note: e.note, amt: e.amt, n: 0, last: '' }; v.n++; if (e.date + e.time >= v.last) { v.last = e.date + e.time; v.amt = e.amt; v.note = e.note; } m.set(k, v); });
+  const own = [...m.values()].sort((a, b) => b.n - a.n || b.last.localeCompare(a.last)).slice(0, 6);
+  const have = new Set(own.map(o => o.note.toLowerCase()));
+  return own.concat((PRESETS[cat] || []).filter(p => !have.has(p.toLowerCase())).map(p => ({ note: p }))).slice(0, 10);
+}
 const nextCharge = r => { const t = today(), ym = t.slice(0, 7); const d = ym + '-' + pad(Math.min(r.dom, dimOf(ym))); if (d > t) return d; const n = addMonths(ym, 1); return n + '-' + pad(Math.min(r.dom, dimOf(n))); };
 
 /* ---------- pieces ---------- */
@@ -398,6 +461,7 @@ function todayView() {
   const us = usuals(), fg = forgotten(), hour = new Date().getHours();
   const yEmpty = !hasDay(y) && S.entries.some(e => e.date < y), tEmpty = !hasDay(t);
   const soon = S.recs.filter(r => nextCharge(r) <= addDays(t, 7));
+  const tl = catList(null, false);
   const groups = []; for (let i = 0; i < 7; i++) { const d = addDays(t, -i), list = S.entries.filter(e => e.date === d).sort(byTime); if (i === 0 || list.length) groups.push({ d, list }); }
   let nudges = '';
   if (yEmpty) nudges += `<section class="card nudge"><h3><i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i>Yesterday is empty</h3><p>Fill it in while you still remember, or mark it as a no-spend day.</p>
@@ -411,7 +475,7 @@ function todayView() {
     <div class="hero-top"><span class="label">Spent today</span>${st >= 2 ? `<span class="streak"><i class="ph-fill ph-flame" aria-hidden="true"></i>${st}-day streak</span>` : ''}</div>
     <div class="big num"><small>NT$</small>${S.hide ? '•••' : Math.round(spent).toLocaleString('en-US')}</div>
     <div class="cmp">${S.noSpend.includes(t) && !spent ? '<span class="pill down">No-spend day</span>' : usual && !S.hide ? `<span class="pill ${Math.abs(diff) < 1 ? 'flat' : diff < 0 ? 'down' : 'up'}">${money(Math.abs(diff))} ${diff < 0 ? 'under' : 'over'}</span><span>your usual day (${money(usual)})</span>` : '<span>Your usual day shows up after a few days of logging.</span>'}</div>
-    <div class="tiles" role="group" aria-label="Log an expense by category">${S.cats.map(c => `<button class="tile" data-act="open" data-c="${esc(c.id)}" aria-label="Log ${esc(c.name)}">${dot(c)}<span>${esc(c.name)}</span></button>`).join('')}</div>
+    <div class="tiles" role="group" aria-label="Log an expense by category">${tl.shown.map(c => `<button class="tile" data-act="open" data-c="${esc(c.id)}" aria-label="Log ${esc(c.name)}">${dot(c)}<span>${esc(c.name)}</span></button>`).join('')}${tl.more ? '<button class="tile more" data-act="open" data-all="1" aria-label="More categories"><span class="dot"><i class="ph ph-dots-three" aria-hidden="true"></i></span><span>More</span></button>' : ''}</div>
     ${S.entries.length < 3 ? '<p class="tiles-hint">Tap a category to log what you just spent.</p>' : ''}
     <button class="monthline" data-act="tab" data-t="report"><span class="label ml-l">${esc(monthName(ym))} so far</span><b class="num">${money(month)}</b>${prevSame ? pill(month, prevSame) + `<span class="label">vs ${esc(monthShort(pm))} ${dom === 1 ? '1' : '1–' + Math.min(dom, dimOf(pm))}</span>` : ''}<i class="ph ph-caret-right" aria-hidden="true"></i></button>
   </section>
@@ -443,7 +507,7 @@ function calendarView() {
   });
   const sel = S.calSel.startsWith(ym) ? S.calSel : null;
   const list = sel ? S.entries.filter(e => e.date === sel).sort(byTime) : [];
-  const split = S.cats.concat([OTHER]).map(c => ({ c, v: sum(list.filter(e => catOf(e.cat).id === c.id)) })).filter(x => x.v);
+  const split = [...new Set(list.map(e => catOf(e.cat).id))].map(id => ({ c: catOf(id), v: sum(list.filter(e => catOf(e.cat).id === id)) })).filter(x => x.v);
   return topBar('Calendar', 'Your month, day by day') + `
   <section class="card">
     <div class="cal-head">
@@ -551,7 +615,7 @@ function reportView() {
 /* ---------- sheets ---------- */
 function entrySheet(L) {
   const v = amountOf(L.expr), t = today(), y = addDays(t, -1), other = L.date !== t && L.date !== y;
-  const us = L.mode === 'add' ? usuals() : [];
+  const cl = catList(L.cat, L.showAll), sg = suggestions(L.cat);
   const notes = [...new Set(S.entries.filter(e => e.note && !e.rec).map(e => e.note))].slice(0, 80);
   const k = x => `<button class="key" data-act="key" data-k="${x}">${x}</button>`;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${L.mode === 'add' ? 'New entry' : 'Edit entry'}">
@@ -560,8 +624,8 @@ function entrySheet(L) {
     <div class="amount" aria-live="polite"><span>NT$</span><span id="amtFig" class="num" style="color:${v ? 'var(--ink)' : 'var(--mute)'}">${v.toLocaleString('en-US')}</span></div>
     <div class="expr num" id="exprLine">${L.expr.includes('+') ? esc(L.expr.split('+').join(' + ')) : ''}</div>
     <div class="datenote">${L.date === t ? '' : esc(fmtDate(L.date, { weekday: 'long', month: 'short', day: 'numeric' }))}</div>
-    ${us.length ? `<div class="usuals">${us.map(u => `<button class="usual" data-act="fill" data-k="${esc(u.key)}" style="min-height:42px;padding:5px 12px 5px 5px">${dot(catOf(u.cat))}<span style="font-size:14px;font-weight:600">${esc(u.note)} <span class="num" style="color:var(--mute);font-weight:500">${S.hide ? '' : u.amt}</span></span></button>`).join('')}</div>` : ''}
-    <div class="chips" role="group" aria-label="Category">${S.cats.map(c => `<button class="chip" data-act="cat" data-c="${esc(c.id)}" aria-pressed="${L.cat === c.id}"><i class="ph-fill ${c.icon}" aria-hidden="true"></i><span>${esc(c.name)}</span></button>`).join('')}</div>
+    <div class="chips" role="group" aria-label="Category">${cl.shown.map(c => `<button class="chip" data-act="cat" data-c="${esc(c.id)}" aria-pressed="${L.cat === c.id}"><i class="ph-fill ${c.icon}" aria-hidden="true"></i><span>${esc(c.name)}</span></button>`).join('')}${cl.more ? '<button class="chip more" data-act="morecats" aria-label="Show all categories"><i class="ph ph-dots-three" aria-hidden="true"></i><span>More</span></button>' : ''}</div>
+    ${sg.length ? `<div class="suggs" role="group" aria-label="Common ${esc(catOf(L.cat).name)} expenses">${sg.map(s => `<button class="sg" data-act="sugg" data-n="${esc(s.note)}"${s.amt ? ` data-a="${s.amt}"` : ''} aria-pressed="${(L.note || '').trim().toLowerCase() === s.note.toLowerCase()}">${esc(s.note)}${s.amt && !S.hide ? `<small class="num">${s.amt}</small>` : ''}</button>`).join('')}</div>` : ''}
     <div class="line2"><label class="sr" for="noteIn">Note</label><input class="input" id="noteIn" list="noteList" placeholder="What was it?" maxlength="40" value="${esc(L.note)}" autocomplete="off"><datalist id="noteList">${notes.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
       <div class="dates" role="group" aria-label="Date"><button class="dchip" data-act="date" data-d="${t}" aria-pressed="${L.date === t}">Today</button><button class="dchip" data-act="date" data-d="${y}" aria-pressed="${L.date === y}">Yday</button><label class="dpick${other ? ' on' : ''}"><i class="ph ph-calendar-blank" aria-hidden="true"></i><span class="sr">Pick a date</span><input type="date" id="dateIn" max="${t}" value="${L.date}"></label></div></div>
     <div class="pad">
@@ -604,9 +668,9 @@ function settingsSheet() {
       <div class="btns"><button class="btn solid" data-act="backup"><i class="ph ph-download-simple" aria-hidden="true"></i>Back up</button><button class="btn soft" data-act="csv"><i class="ph ph-file-csv" aria-hidden="true"></i>Export CSV</button><label class="btn soft filebtn"><i class="ph ph-upload-simple" aria-hidden="true"></i>Restore<input type="file" id="restoreIn" accept=".json,application/json"></label></div>
       <p class="label" style="margin:10px 0 0">${S.lastBackup ? `Last backup: ${esc(fmtDate(S.lastBackup, { month: 'short', day: 'numeric', year: 'numeric' }))}${daysSince > 30 ? ' — time for a new one.' : '.'}` : 'No backup yet. Save one to Files or iCloud Drive once a month.'}</p>
     </div>
-    <div class="card"><span class="label">Categories · rename by editing the name</span>
-      ${S.cats.map(c => `<div class="srow">${dot(c)}<label class="sr" for="cn-${esc(c.id)}">Name of ${esc(c.name)}</label><input class="input n" id="cn-${esc(c.id)}" data-catname="${esc(c.id)}" value="${esc(c.name)}" maxlength="16"><button class="x" data-act="delcat" data-id="${esc(c.id)}" aria-label="Delete ${esc(c.name)}"><i class="ph ph-x" aria-hidden="true"></i></button></div>`).join('')}
-      <div class="newcat"><label class="sr" for="ncName">New category name</label><input class="input" id="ncName" placeholder="New category, e.g. Transport" maxlength="16" value="${esc(S.newCat)}"><button class="btn solid" data-act="addcat">Add</button></div>
+    <div class="card"><span class="label">Categories · edit a name to rename it, tap the eye to hide ones you don't use</span>
+      ${S.cats.map(c => `<div class="srow${c.hidden ? ' off' : ''}">${dot(c)}<label class="sr" for="cn-${esc(c.id)}">Name of ${esc(c.name)}</label><input class="input n" id="cn-${esc(c.id)}" data-catname="${esc(c.id)}" value="${esc(c.name)}" maxlength="16"><button class="x" data-act="hidecat" data-id="${esc(c.id)}" aria-pressed="${!c.hidden}" aria-label="${c.hidden ? 'Show' : 'Hide'} ${esc(c.name)}"><i class="ph ${c.hidden ? 'ph-eye-slash' : 'ph-eye'}" aria-hidden="true"></i></button><button class="x" data-act="delcat" data-id="${esc(c.id)}" aria-label="Delete ${esc(c.name)}"><i class="ph ph-x" aria-hidden="true"></i></button></div>`).join('')}
+      <div class="newcat"><label class="sr" for="ncName">New category name</label><input class="input" id="ncName" placeholder="New category, e.g. Pets" maxlength="16" value="${esc(S.newCat)}"><button class="btn solid" data-act="addcat">Add</button></div>
       <div class="iconpick" role="group" aria-label="Icon for the new category">${ICONS.map(ic => `<button class="ipick" data-act="icon" data-i="${ic}" aria-pressed="${S.newIcon === ic}" aria-label="${ic.replace('ph-', '').replace(/-/g, ' ')}"><i class="ph-fill ${ic}" aria-hidden="true"></i></button>`).join('')}</div>
     </div>
     <div class="card"><span class="label">Subscriptions log themselves on their day each month</span>
@@ -677,9 +741,9 @@ function press(k) {
   else { const parts = x.split('+'), next = (parts.pop() + k).replace(/^0+/, ''); if (next.length > 6) return; parts.push(next); x = parts.join('+'); }
   L.expr = x; updateAmount();
 }
-function openAdd(date, cat, pre) {
+function openAdd(date, cat, pre, all) {
   const amt = pre && pre.amount ? Math.round(parseFloat(String(pre.amount).replace(/[^\d.]/g, ''))) : 0;
-  S.layer = { kind: 'entry', mode: 'add', expr: amt > 0 ? String(amt) : '', cat: cat && S.cats.some(c => c.id === cat) ? cat : lastCat(), note: pre && pre.note ? String(pre.note).slice(0, 40) : '', date: date || today() };
+  S.layer = { kind: 'entry', mode: 'add', expr: amt > 0 ? String(amt) : '', cat: cat && S.cats.some(c => c.id === cat) ? cat : lastCat(), note: pre && pre.note ? String(pre.note).slice(0, 40) : '', date: date || today(), showAll: !!all };
   renderLayer();
 }
 function addEntry(e, msg) {
@@ -726,10 +790,15 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
   const a = b.dataset.act, L = S.layer;
   if (a === 'tab') { S.tab = b.dataset.t; try { history.replaceState(null, '', '#' + S.tab); } catch (e) {} render(); view.scrollTop = 0; }
-  else if (a === 'open') openAdd(b.dataset.d, b.dataset.c);
+  else if (a === 'open') openAdd(b.dataset.d, b.dataset.c, null, b.dataset.all === '1');
   else if (a === 'close') closeLayer();
   else if (a === 'key') press(b.dataset.k);
-  else if (a === 'cat') { L.cat = b.dataset.c; layer.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.c === L.cat)); }
+  else if (a === 'cat') {
+    if (L.sugNote && L.note === L.sugNote) { L.note = ''; if (L.sugAmt && L.expr === L.sugAmt) L.expr = ''; }
+    L.sugNote = L.sugAmt = null; L.cat = b.dataset.c; renderLayer();
+  }
+  else if (a === 'morecats') { L.showAll = true; renderLayer(); }
+  else if (a === 'sugg') { L.note = L.sugNote = b.dataset.n; L.sugAmt = null; if (b.dataset.a && !L.expr) L.expr = L.sugAmt = b.dataset.a; renderLayer(); }
   else if (a === 'date') { L.date = b.dataset.d; renderLayer(); }
   else if (a === 'fill') { const u = usuals().find(x => x.key === b.dataset.k); if (u) { Object.assign(L, { cat: u.cat, note: u.note, expr: String(u.amt) }); renderLayer(); } }
   else if (a === 'save') saveEntry();
@@ -758,10 +827,15 @@ document.addEventListener('click', ev => {
     S.cats.push({ id: 'c' + Date.now(), name, icon: S.newIcon, color: PALETTE.find(p => !used.includes(p)) || PALETTE[S.cats.length % PALETTE.length] });
     S.newCat = ''; toast(`Added ${name}`, u); commit();
   }
+  else if (a === 'hidecat') {
+    const c = S.cats.find(x => x.id === b.dataset.id); if (!c) return;
+    if (!c.hidden && S.cats.filter(x => !x.hidden).length <= 1) { toast('Keep at least one category visible'); return; }
+    const u = snap(); c.hidden = !c.hidden; toast(`${c.name} ${c.hidden ? 'hidden — its entries stay' : 'shown again'}`, u); commit();
+  }
   else if (a === 'delcat') {
     const id = b.dataset.id, c = catOf(id), n = S.entries.filter(e => e.cat === id).length;
     if (S.cats.length <= 1) { toast('Keep at least one category'); return; }
-    if (n || (id === 'subs' && S.recs.length)) { toast(`${c.name} is used by ${n || 'your subscriptions'}${n ? (n === 1 ? ' entry' : ' entries') : ''}. Rename it instead.`); return; }
+    if (n || (id === 'subs' && S.recs.length)) { toast(`${c.name} is used by ${n || 'your subscriptions'}${n ? (n === 1 ? ' entry' : ' entries') : ''}. Hide or rename it instead.`); return; }
     const u = snap(); S.cats = S.cats.filter(x => x.id !== id); toast(`Deleted ${c.name}`, u); commit();
   }
   else if (a === 'backup') { const name = fileName('json'); shareFile(name, JSON.stringify(stored(), null, 1), 'application/json').then(ok => { if (ok) { S.lastBackup = today(); save(); renderLayer(); toast('Backup saved: ' + name); } }); }
